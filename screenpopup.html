@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Amazon Connect Demo Screen Pop</title>
+  <style> body { margin:0; height:100vh; } </style>
+</head>
+<body>
+  <iframe id="ccp" style="width:100%;height:100%;border:none;"></iframe>
+
+  <!-- Load Streams API from public CDN (no S3 upload needed for demo) -->
+  <script src="https://unpkg.com/amazon-connect-streams@2.0.7/dist/amazon-connect-2.0.min.js"></script>
+
+  <script>
+    // 🔴 REPLACE WITH YOUR CONNECT INSTANCE URL
+    const instanceBase = "https://your-instance.awsapps.com/connect/";
+    const ccpUrl = instanceBase + "ccp-v2";
+    document.getElementById("ccp").src = ccpUrl;
+
+    connect.core.initCCP(document.getElementById("ccp"), {
+      ccpUrl: ccpUrl,
+      loginPopup: true,
+      loginOptions: { autoClose: true, height: 600, width: 400 }
+      // 🔴 Optional: add your region if not us-east-1
+    });
+
+    connect.contact(contact => {
+      contact.onConnecting(() => {
+        const ani = contact.getContactId
+          ? contact.getAttributes()['customerEndpoint']?.[0]?.split('address=')[1] 
+          : contact.getContactData()?.customerEndpoint?.address;
+
+        // Fallback: use contact attributes or raw ANI
+        const callerNumber = contact.getContactData()?.customerEndpoint?.address || 'unknown';
+
+        // Build demo URL
+        const demoUrl = `https://example.com/${encodeURIComponent(callerNumber)}`;
+        console.log("📞 Demo Screen Pop:", demoUrl);
+        
+        // Open in new tab
+        window.open(demoUrl, '_blank', 'noopener,noreferrer');
+      });
+    });
+  </script>
+</body>
+</html>
